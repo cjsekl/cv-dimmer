@@ -1,6 +1,6 @@
 # cv-dimmer
 
-A 4-channel CV-controlled light dimmer for an installation. A Raspberry Pi Pico reads one control voltage (for example an LFO from a Music Thing Workshop System) and dims four channels of 12V lights through optocoupler-isolated MOSFET boards (JZK F5305S).
+A 4-channel CV-controlled light dimmer for an installation. A Raspberry Pi Pico reads one control voltage (for example an LFO from a Music Thing Workshop System) and dims four channels of 12V lights through IRLZ44N logic-level MOSFETs (one per channel).
 
 - Channels 1–3: 12V G4 halogen capsules (2–3 in parallel per channel)
 - Channel 4: 12V warm-white COB LED strip
@@ -22,7 +22,7 @@ A 4-channel CV-controlled light dimmer for an installation. A Raspberry Pi Pico 
 | CH2 PWM | GP4, pin 6 |
 | CH3 PWM | GP6, pin 9 |
 | CH4 PWM | GP8, pin 11 |
-| GND to board trigger GND | pin 3 (or any GND) |
+| GND to MOSFET sources | pin 3 (or any GND) |
 
 ## CV input circuit
 
@@ -40,11 +40,11 @@ Jack sleeve ── AGND
 
 ## Power and outputs
 
-- Bench supply +12V → 10A time-delay fuse → +12V Wago → each board's DC+.
-- Bench supply − → GND Wago → each board's DC−.
-- Board OUT+/OUT− → lamps. OUT+ is always live; OUT− is switched.
-- Pico PWM pin → board PWM terminal; Pico GND → board trigger GND.
-- PWM runs at about 1 kHz because the boards' optocouplers are slow.
+- Bench supply +12V → 10A time-delay fuse → +12V Wago → each channel's lamp +.
+- Lamp − → IRLZ44N drain (middle leg or tab). Source (right leg) → GND Wago → supply −.
+- Gate (left leg) ← 1k ← Pico PWM pin, with 10k from gate to source.
+- Pico GND joins the source legs at one point. There is no isolation, so keep lamp current off the Pico and patch cables.
+- PWM runs at about 1 kHz (no audible whine in testing).
 
 ## First run
 
@@ -52,7 +52,7 @@ Jack sleeve ── AGND
 2. Open `main.py`, set `CALIBRATE = True`, save to the Pico as `main.py`, run.
 3. With nothing plugged in the Shell should read about 0V. Patch the LFO and note the min and max.
 4. Set `CV_MIN_V` and `CV_MAX_V` to match, set `CALIBRATE = False`, save again.
-5. Connect one board and one G4 bulb, with the bench supply limited to about 1.5A, and test.
+5. Connect one MOSFET channel and one G4 bulb, with the bench supply limited to about 1.5A, and test.
 
 ## Safety
 
