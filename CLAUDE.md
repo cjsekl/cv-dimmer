@@ -1,0 +1,76 @@
+# cv-dimmer
+
+Context for Claude Code working in this repo.
+
+## What this is
+
+A 4-channel CV-controlled light dimmer for a sound and light installation. One control voltage (first version: a slow LFO from the Music Thing Workshop System, Slopes) drives both a filter/FX on the audio side and the brightness of the lights. The input is source-agnostic: any CV on a 3.5mm mono jack.
+
+- Controller: Raspberry Pi Pico H (RP2040), MicroPython, edited and uploaded with Thonny.
+- Outputs: 4× JZK F5305S MOSFET boards (optocoupler-isolated, 3–24V trigger, 5–36V load, about 5A without heatsink).
+- Lights:
+  - CH1–CH3: 12V 10W G4 halogen capsules (Levidon 2700K), 2–3 in parallel per channel.
+  - CH4: BERIXDEEP 12V COB LED strip, 2700K, 9W/m, about 2m used.
+- Power: bench supply with croc clips → 10A time-delay 5×20mm fuse on +12V → Wago 221-415 rails (+12V, GND) → boards.
+
+## Files
+
+- `main.py`: the firmware. Saved to the Pico as `main.py` so it runs on boot.
+- `README.md`: pin map, circuit, wiring and first-run steps (user-facing).
+- `docs/breadboard.html`: breadboard layout for the CV input on a 30-row half-size breadboard.
+
+## Firmware design (main.py)
+
+- Reads CV on GP26 (ADC0), averages `SAMPLES` reads, converts with `ADC_REF_V = 3.3` and `DIVIDER = 3.0`.
+- `CV_MIN_V` / `CV_MAX_V` map the CV range to 0..1. `DEADBAND` treats tiny values as off.
+- `CALIBRATE = True` prints volts and min/max seen every 250ms instead of driving lights.
+- `LIGHT_TYPES` presets: `halogen`, `incandescent` (gamma 1.6, floor 0.05 preheat), `led_strip` (gamma 2.6), `led_bulb` (gamma 2.2), `off`.
+- `CHANNELS`: GP2, GP4, GP6 (halogen) and GP8 (led_strip), each on a separate PWM slice. Per-channel `offset` and `slew` override the type defaults; per-channel slew differences make the lights drift apart rather than move in lockstep.
+- PWM is about **1 kHz on every channel** because the F5305S optocouplers are slow. Don't raise it much; 500–2000 Hz is the useful range if the low end flickers.
+- Output per loop: `level += (target - level) * slew`, duty = `level ** gamma * 65535`.
+- Keep it MicroPython-safe: no walrus operator, no f-strings with complex expressions, no external libraries.
+
+## Pins
+
+| Function | Pico |
+|---|---|
+| CV in | GP26, pin 31 |
+| AGND | pin 33 |
+| 3V3 out (clamp rail) | pin 36 |
+| CH1–CH4 PWM | GP2 (pin 4), GP4 (pin 6), GP6 (pin 9), GP8 (pin 11) |
+| GND to board trigger GND | pin 3 |
+
+GP0/GP1, GP27 and GP28 are kept free for v2.
+
+## CV input circuit (as built)
+
+Jack tip → 10k → 10k (series, = 20k, R1) → node → 1k (R3) → GP26.
+Node → 10k (R2) → AGND. At GP26: D1 1N5819 to 3V3 (stripe at 3V3), D2 1N5819 to AGND (stripe at GP26), C1 100nF to AGND. Jack sleeve → AGND.
+
+- Usable range 0–9.9V, protected to about ±24V, about 30k load on the source.
+- For a 0–5V source: R1 = 5.1k and `DIVIDER = 1.51`.
+- The 10k resistors are 5% and the 1N5819s leak a little, so calibrate with `CALIBRATE = True` rather than trusting nominal values.
+- Built and checked on the breadboard: resistance test passed (tip→node 20k, node→GND 10k, node→GP26 node 1k) and both diodes read about 175mV forward, high reverse.
+- Jack is a Thonkiconn (WQP518MA / PJ398SM). On the user's jacks, the bent third leg is the sleeve; of the other two, one is tip and one is the normalling switch.
+
+## Current budget and safety
+
+- 9× 10W halogens is about 7.5A, plus about 1.5A for 2m of strip, about 9A total: close to the 10A fuse. Two halogens per channel (about 6.5A total) is the safer option.
+- Per channel limit is about 5A (60W) on an F5305S without a heatsink.
+- Fuse is time-delay because cold halogen filaments draw a surge at switch-on.
+- Halogens get very hot: never touching wood, ceramic holders only (the plastic Ieron G4 sockets are for bench tests), air gaps, one-hour heat test before leaving it running.
+- While breadboarding, the bench supply current limit (about 1.5A for one bulb) stands in for the fuse. Lamp current never goes through the breadboard.
+
+## Status (Dec 2026)
+
+- Parts ordered and mostly arrived. BoM is a Sheets artifact: https://claude.ai/artifact/8KkT6KhZacTmfLRK7zS2sK
+- CV input circuit built on the breadboard and verified with a multimeter.
+- Next: run `main.py` with `CALIBRATE = True`, set `CV_MIN_V`/`CV_MAX_V`, then test one channel (CH1, one G4, supply limited to 1.5A).
+
+## Ideas and v2 (not started)
+
+- 4 independent CV inputs: GP26/27/28 plus an ADS1115 on I2C (GP0 SDA, GP1 SCL, powered from 3V3, ADDR to GND) for the 4th. Jacks 2–4 normalled to jack 1 via the Thonkiconn switch legs.
+- A built-in test mode (internal slow sine, no CV) for checking the 12V side.
+- Power the Pico from 12V: buck converter or 7805 to 5V, into VSYS (pin 39) through a 1N5819, plus 10–100µF. Loses the optocoupler isolation unless an isolated DC-DC (B1205S) is used.
+- Case with GX16 2-pin aviation connectors per channel (pin 1 = +12V, pin 2 = switched −).
+- Visual ideas: lamps reflecting off a hammered brass singing bowl (driven by an exciter, possibly with water), 12V festoon bulbs under glass cloches.
