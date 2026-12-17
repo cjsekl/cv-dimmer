@@ -7,7 +7,7 @@ Context for Claude Code working in this repo.
 A 4-channel CV-controlled light dimmer for a sound and light installation. One control voltage (first version: a slow LFO from the Music Thing Workshop System, Slopes) drives both a filter/FX on the audio side and the brightness of the lights. The input is source-agnostic: any CV on a 3.5mm mono jack.
 
 - Controller: Raspberry Pi Pico H (RP2040), MicroPython, edited and uploaded with Thonny.
-- Outputs: 4× JZK F5305S MOSFET boards (optocoupler-isolated, 3–24V trigger, 5–36V load, about 5A without heatsink).
+- Outputs: 4× IRLZ44N logic-level MOSFETs as low-side switches (one per channel), with heatsinks. The JZK F5305S optocoupler boards were tried first and rejected: they take 10–30ms to switch off, so they could not dim at any usable PWM frequency.
 - Lights:
   - CH1–CH3: 12V 10W G4 halogen capsules (Levidon 2700K), 2–3 in parallel per channel.
   - CH4: BERIXDEEP 12V COB LED strip, 2700K, 9W/m, about 2m used.
@@ -26,7 +26,7 @@ A 4-channel CV-controlled light dimmer for a sound and light installation. One c
 - `CALIBRATE = True` prints volts and min/max seen every 250ms instead of driving lights.
 - `LIGHT_TYPES` presets: `halogen`, `incandescent` (gamma 1.6, floor 0.05 preheat), `led_strip` (gamma 2.6), `led_bulb` (gamma 2.2), `off`.
 - `CHANNELS`: GP2, GP4, GP6 (halogen) and GP8 (led_strip), each on a separate PWM slice. Per-channel `offset` and `slew` override the type defaults; per-channel slew differences make the lights drift apart rather than move in lockstep.
-- PWM is about **1 kHz on every channel** because the F5305S optocouplers are slow. Don't raise it much; 500–2000 Hz is the useful range if the low end flickers.
+- PWM is about **1 kHz on every channel**. With the IRLZ44N this dims smoothly and no audible whine was heard on the first test. If whine appears later, the MOSFETs can run much faster (e.g. 20 kHz) with 100Ω gate resistors instead of 1k.
 - Output per loop: `level += (target - level) * slew`, duty = `level ** gamma * 65535`.
 - Keep it MicroPython-safe: no walrus operator, no f-strings with complex expressions, no external libraries.
 
@@ -38,7 +38,7 @@ A 4-channel CV-controlled light dimmer for a sound and light installation. One c
 | AGND | pin 33 |
 | 3V3 out (clamp rail) | pin 36 |
 | CH1–CH4 PWM | GP2 (pin 4), GP4 (pin 6), GP6 (pin 9), GP8 (pin 11) |
-| GND to board trigger GND | pin 3 |
+| GND to MOSFET sources (single ground join) | pin 3 |
 
 GP0/GP1, GP27 and GP28 are kept free for v2.
 
@@ -53,6 +53,15 @@ Node → 10k (R2) → AGND. At GP26: D1 1N5819 to 3V3 (stripe at 3V3), D2 1N5819
 - Built and checked on the breadboard: resistance test passed (tip→node 20k, node→GND 10k, node→GP26 node 1k) and both diodes read about 175mV forward, high reverse.
 - Jack is a Thonkiconn (WQP518MA / PJ398SM). On the user's jacks, the bent third leg is the sleeve; of the other two, one is tip and one is the normalling switch.
 
+## Output stage (per channel, as tested)
+
+- IRLZ44N low-side switch. Leg order with the printed side facing you, legs down: Gate, Drain, Source. The tab is the drain.
+- Pico PWM pin → 1k → gate; 10k gate → source (holds the lamp off during boot/reset).
+- Lamp + → +12V; lamp − → drain (or the tab); source → supply −.
+- Not isolated: Pico GND joins supply − at the source legs, at one point only. The jack sleeve and Workshop System ground are therefore on the same ground. Lamp return current must only flow through the supply − connection; patch the Workshop System in after 12V is on and unpatch before changing lamp wiring.
+- At a 3.3V gate the IRLZ44N is not fully enhanced; with 2–3 halogens per channel expect it to run warm, so fit the heatsinks and keep tabs (drains) from touching each other.
+- Tested 17 Dec 2026 on the breadboard (CH1, one G4): smooth fade with the LFO from the Workshop System (Slopes), no whine, no damage concerns found.
+
 ## Current budget and safety
 
 - 9× 10W halogens is about 7.5A, plus about 1.5A for 2m of strip, about 9A total: close to the 10A fuse. Two halogens per channel (about 6.5A total) is the safer option.
@@ -63,9 +72,11 @@ Node → 10k (R2) → AGND. At GP26: D1 1N5819 to 3V3 (stripe at 3V3), D2 1N5819
 
 ## Status (Dec 2026)
 
-- Parts ordered and mostly arrived. BoM is a Sheets artifact: https://claude.ai/artifact/8KkT6KhZacTmfLRK7zS2sK
-- CV input circuit built on the breadboard and verified with a multimeter.
-- Next: run `main.py` with `CALIBRATE = True`, set `CV_MIN_V`/`CV_MAX_V`, then test one channel (CH1, one G4, supply limited to 1.5A).
+- BoM is a Sheets artifact: https://claude.ai/artifact/8KkT6KhZacTmfLRK7zS2sK
+- CV input built and calibrated on the breadboard; CH1 with an IRLZ44N tested and working with Slopes.
+- Ordered: ElectroCookie Large solderable breadboards (3-pack) and 22AWG solid hookup wire.
+- Next: move to the solderable boards. Plan: board 1 = Pico + CV input (room for v2 inputs + ADS1115); board 2 = 4 MOSFET channels (room for a 12V→5V converter); board 3 spare. Lamp current on wires soldered to the MOSFET legs, source legs joined by a thick bus, never along board traces.
+- Still to buy: 1.5mm² wire for the main 9A feed, 9 ceramic G4 holders for the housings (the Ieron sockets are plastic, bench only).
 
 ## Ideas and v2 (not started)
 
