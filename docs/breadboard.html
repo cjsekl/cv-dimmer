@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CV dimmer breadboard layout</title>
+<meta name="claude:search" content="Breadboard layout for a Raspberry Pi Pico CV input circuit on a 30-row half-size breadboard. Shows where the Pico, resistors, diodes, capacitor, jack and jumpers go, hole by hole, with a parts placement table. A wiring reference sheet in the style of an engineering datasheet.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#111,#e8ebf5);--mut:light-dark(#555,#9aa3bd);--zone:light-dark(#eef2ff,#141a2e);--blue:#1240e0;--hole:light-dark(#b4b2a9,#4a5068);--rail-p:#e24b4a;--rail-n:light-dark(#333,#c9ccd6);--pico:light-dark(#e1f5ee,#0f3a30);--picoS:light-dark(#0f6e56,#5dcaa5);--res:#7f77dd;--dio:#ba7517;--cap:light-dark(#5f5e5a,#b4b2a9);--jmp:#378add}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>header{background:var(--blue);color:#fff;padding:20px 0}header h1{font-size:clamp(28px,5vw,44px)}header p{margin:6px 0 0;opacity:.9}</style>
+<header><div class="wrap"><h1>CV input on the breadboard</h1><p>Pico in rows 1–20, input circuit in rows 21–30. Right rails: + is 3V3, − is AGND.</p></div></header>
+<style>.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;padding:24px 0}@media(max-width:760px){.main{grid-template-columns:minmax(0,1fr)}}svg{width:100%;height:auto;display:block;background:var(--zone);border-radius:8px}svg text{font:12px Inter,sans-serif;fill:var(--ink)}svg .b{font:600 14px Inter,sans-serif}.panel{background:var(--zone);border-radius:8px;padding:16px}.panel h2{font-size:20px;margin-bottom:8px}table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:start;padding:6px 4px;border-bottom:1px solid light-dark(#d6dcf5,#263052)}th{font-weight:600}.k{display:inline-block;width:12px;height:12px;border-radius:2px;margin-inline-end:6px;vertical-align:-1px}ul{margin:8px 0 0;padding-inline-start:20px}li{margin:4px 0}</style>
+<div class="wrap main">
+<svg viewBox="0 0 520 560" role="img" aria-label="Breadboard layout with Pico and CV input parts">
+<line x1="40" y1="32" x2="40" y2="512" stroke="var(--rail-p)"/><line x1="56" y1="32" x2="56" y2="512" stroke="var(--rail-n)"/>
+<line x1="300" y1="32" x2="300" y2="512" stroke="var(--rail-p)"/><line x1="316" y1="32" x2="316" y2="512" stroke="var(--rail-n)"/>
+<g stroke="var(--hole)" stroke-width="5" stroke-dasharray="5 11">
+<line x1="90" y1="37.5" x2="90" y2="506.5"/><line x1="106" y1="37.5" x2="106" y2="506.5"/><line x1="122" y1="37.5" x2="122" y2="506.5"/><line x1="138" y1="37.5" x2="138" y2="506.5"/><line x1="154" y1="37.5" x2="154" y2="506.5"/>
+<line x1="202" y1="37.5" x2="202" y2="506.5"/><line x1="218" y1="37.5" x2="218" y2="506.5"/><line x1="234" y1="37.5" x2="234" y2="506.5"/><line x1="250" y1="37.5" x2="250" y2="506.5"/><line x1="266" y1="37.5" x2="266" y2="506.5"/></g>
+<g text-anchor="middle"><text x="90" y="22">a</text><text x="106" y="22">b</text><text x="154" y="22">e</text><text x="202" y="22">f</text><text x="218" y="22">g</text><text x="234" y="22">h</text><text x="250" y="22">i</text><text x="266" y="22">j</text><text x="300" y="22">+</text><text x="316" y="22">−</text></g>
+<g text-anchor="end"><text x="80" y="44">1</text><text x="80" y="108">5</text><text x="80" y="156">8</text><text x="80" y="188">10</text><text x="80" y="364">21</text><text x="80" y="412">24</text><text x="80" y="460">27</text><text x="80" y="508">30</text></g>
+<rect x="97" y="31" width="130" height="322" rx="6" fill="var(--pico)" stroke="var(--picoS)" opacity=".92"/>
+<text class="b" x="162" y="182" text-anchor="middle">Pico</text><text x="162" y="200" text-anchor="middle">USB at row 1</text>
+<line x1="234" y1="104" x2="300" y2="104" stroke="var(--rail-p)" stroke-width="2.5"/>
+<line x1="234" y1="152" x2="316" y2="152" stroke="var(--rail-n)" stroke-width="2.5"/>
+<path d="M234 184 C340 230 340 470 266 504" fill="none" stroke="var(--jmp)" stroke-width="2.5"/>
+<line x1="90" y1="72" x2="20" y2="72" stroke="var(--rail-n)" stroke-width="2.5"/>
+<line x1="90" y1="88" x2="20" y2="88" stroke="var(--jmp)" stroke-width="2.5"/>
+<line x1="202" y1="360" x2="202" y2="408" stroke="var(--res)" stroke-width="4"/>
+<line x1="218" y1="408" x2="218" y2="456" stroke="var(--res)" stroke-width="4"/>
+<path d="M234 456 Q275 430 316 456" fill="none" stroke="var(--res)" stroke-width="4"/>
+<line x1="202" y1="456" x2="202" y2="504" stroke="var(--res)" stroke-width="4"/>
+<path d="M218 504 Q260 534 300 496" fill="none" stroke="var(--dio)" stroke-width="4"/>
+<path d="M234 504 Q270 470 316 472" fill="none" stroke="var(--dio)" stroke-width="4"/>
+<path d="M250 504 Q285 500 316 488" fill="none" stroke="var(--cap)" stroke-width="4"/>
+<line x1="266" y1="360" x2="350" y2="360" stroke="var(--jmp)" stroke-width="2.5"/>
+<line x1="316" y1="380" x2="350" y2="380" stroke="var(--rail-n)" stroke-width="2.5"/>
+<text x="356" y="364">jack tip</text><text x="356" y="384">jack sleeve (bent leg)</text>
+<text x="356" y="108">3V3, pin 36</text><text x="356" y="156">AGND, pin 33</text><text x="356" y="220">GP26, pin 31</text>
+<text x="18" y="66" text-anchor="end" style="font-size:11px">GND</text>
+<g text-anchor="end"><text x="186" y="388">1</text><text x="186" y="436">2</text><text x="186" y="484">4</text></g>
+<g text-anchor="middle"><text x="275" y="430">3</text><text x="256" y="536">5</text><text x="272" y="466">6</text><text x="292" y="514">7</text></g>
+<text x="24" y="548">Left: a3 GND and a4 GP2 go to the F5305S trigger terminals.</text>
+</svg>
+<div class="panel"><h2>Placement</h2>
+<table><thead><tr><th>#</th><th>Part</th><th>Holes</th></tr></thead><tbody>
+<tr><td>1</td><td><span class="k" style="background:var(--res)"></span>R1a 10k</td><td>f21 – f24</td></tr>
+<tr><td>2</td><td><span class="k" style="background:var(--res)"></span>R1b 10k</td><td>g24 – g27</td></tr>
+<tr><td>3</td><td><span class="k" style="background:var(--res)"></span>R2 10k</td><td>h27 – right −</td></tr>
+<tr><td>4</td><td><span class="k" style="background:var(--res)"></span>R3 1k (either pack)</td><td>f27 – f30</td></tr>
+<tr><td>5</td><td><span class="k" style="background:var(--dio)"></span>D1 1N5819</td><td>g30 – right +, stripe at +</td></tr>
+<tr><td>6</td><td><span class="k" style="background:var(--dio)"></span>D2 1N5819</td><td>h30 – right −, stripe at h30</td></tr>
+<tr><td>7</td><td><span class="k" style="background:var(--cap)"></span>C1 100nF</td><td>i30 – right −</td></tr>
+<tr><td></td><td><span class="k" style="background:var(--rail-p)"></span>3V3 jumper</td><td>h5 – right +</td></tr>
+<tr><td></td><td><span class="k" style="background:var(--rail-n)"></span>AGND jumper</td><td>h8 – right −</td></tr>
+<tr><td></td><td><span class="k" style="background:var(--jmp)"></span>GP26 jumper</td><td>h10 – j30</td></tr>
+<tr><td></td><td><span class="k" style="background:var(--jmp)"></span>Jack tip</td><td>to j21</td></tr>
+<tr><td></td><td><span class="k" style="background:var(--rail-n)"></span>Jack sleeve</td><td>to right −</td></tr>
+</tbody></table>
+<ul>
+<li>Pico pins sit in columns b and g, pin 1 at b1, pin 40 at g1.</li>
+<li>Check the 3V3 jumper is in row 5, not row 4 (3V3_EN) or row 6 (ADC_VREF).</li>
+<li>Stand resistors on end for the 3-row spans.</li>
+<li>Jack: the bent leg is the sleeve. Of the other two, the tip beeps with the plug tip; the switch leg stays unconnected.</li>
+<li>First power-up: <code>CALIBRATE = True</code>, nothing plugged in should read about 0V.</li>
+</ul></div>
+</div>
+</body></html>
