@@ -18,6 +18,7 @@ A 4-channel CV-controlled light dimmer for a sound and light installation. One c
 - `main.py`: the firmware. Saved to the Pico as `main.py` so it runs on boot.
 - `README.md`: pin map, circuit, wiring and first-run steps (user-facing).
 - `docs/breadboard.html`: breadboard layout for the CV input on a 30-row half-size breadboard.
+- `docs/solder-boards.html`: hole-by-hole layouts for the ElectroCookie Large boards (board 1 logic, board 2 power with 4 channels), system wiring, board-to-board links, build order and meter checks. Generated SVG; edit the HTML directly.
 
 ## Firmware design (main.py)
 
@@ -75,6 +76,7 @@ Node → 10k (R2) → AGND. At GP26: D1 1N5819 to 3V3 (stripe at 3V3), D2 1N5819
 - BoM is a Sheets artifact: https://claude.ai/artifact/8KkT6KhZacTmfLRK7zS2sK
 - CV input built and calibrated on the breadboard; CH1 with an IRLZ44N tested and working with Slopes.
 - Ordered: ElectroCookie Large solderable breadboards (3-pack) and 22AWG solid hookup wire.
+- Solder-board layout drawn in `docs/solder-boards.html`: board 2 channels repeat every 12 rows (CH n = 1, 13, 25, 37): PWM in a n, 1k b n–b n+4, IRLZ44N G/D/S at e n+4/n+5/n+6 (printed side toward column a, heatsink over the centre gap), 10k c n+4–c n+6, lamp − at d n+5, source jumper d n+6 → left − rail. Bare bus wire under the left − rail rows 1–45, supply − in at row 22, Pico GND in at row 3. Board 1 keeps the breadboard input holes; Pico on 2×20 female headers (not yet bought); outputs a3 GND, a4/a6/a9/a11 PWM.
 - Next: move to the solderable boards. Plan: board 1 = Pico + CV input (room for v2 inputs + ADS1115); board 2 = 4 MOSFET channels (room for a 12V→5V converter); board 3 spare. Lamp current on wires soldered to the MOSFET legs, source legs joined by a thick bus, never along board traces.
 - Still to buy: 1.5mm² wire for the main 9A feed, 9 ceramic G4 holders for the housings (the Ieron sockets are plastic, bench only).
 
